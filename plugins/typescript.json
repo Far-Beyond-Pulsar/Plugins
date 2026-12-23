@@ -1,0 +1,7 @@
+{
+  "name": "TypeScript",
+  "description": "TypeScript as a scripting language: class.ts compiles to engine script modules",
+  "repo_url": "https://github.com/Far-Beyond-Pulsar/Plugin_TypeScript",
+  "author": "Far-Beyond-Pulsar",
+  "tags": ["scripting", "official"]
+}

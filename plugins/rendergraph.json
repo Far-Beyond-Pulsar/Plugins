@@ -1,0 +1,7 @@
+{
+  "name": "Render Graph",
+  "description": "The render graph editor: builds Helio render pipelines visually as .rendergraph assets",
+  "repo_url": "https://github.com/Far-Beyond-Pulsar/Plugin_RenderGraph",
+  "author": "Far-Beyond-Pulsar",
+  "tags": ["render", "visual", "official"]
+}

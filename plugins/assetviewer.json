@@ -1,0 +1,7 @@
+{
+  "name": "Asset Viewer",
+  "description": "Viewers for model files, meshes and images, and a mesh's slot materials",
+  "repo_url": "https://github.com/Far-Beyond-Pulsar/Plugin_AssetViewer",
+  "author": "Far-Beyond-Pulsar",
+  "tags": ["art", "assets", "official"]
+}
