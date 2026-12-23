@@ -1,0 +1,7 @@
+{
+  "name": "Trait Editor (built in)",
+  "description": "The trait editor Pulsar ships with: the editor of trait definitions (.trait.json) for Pulsar projects",
+  "repo_url": "https://github.com/Far-Beyond-Pulsar/Plugin_TraitEditor",
+  "author": "Far-Beyond-Pulsar",
+  "tags": ["data", "editor", "official"]
+}
