@@ -1,0 +1,58 @@
+name: Package index
+
+# Writes index.json from packages/*.json and the newest release of each package.
+# It only reads files of the packages: anyone can ask to be listed, so nothing of
+# a package is ever cloned, built or run.
+on:
+  push:
+    branches: [main]
+    paths: ["packages/**", "scripts/**", ".github/workflows/package-index.yml"]
+  pull_request:
+    paths: ["packages/**", "scripts/**", ".github/workflows/package-index.yml"]
+  # Picks up new releases.
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    name: check listings
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: python3 -I scripts/index.py --check
+      - run: python3 -m unittest discover -s scripts
+
+  write:
+    name: write index.json
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: package-index
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+      - run: python3 -I scripts/index.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Commit when it changed
+        run: |
+          git add index.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update the package index"
+          git push
