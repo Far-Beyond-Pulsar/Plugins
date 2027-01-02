@@ -287,6 +287,22 @@ def read_entries(root):
     return entries, problems
 
 
+def bare(entry):
+    """What is said of a package whose releases cannot be listed, so that the
+    editor still knows which of them are withdrawn."""
+    match = REPO.fullmatch(entry["repo_url"])
+    listing = {
+        "id": entry["id"],
+        "name": entry["id"],
+        "author": match.group(1),
+        "repo_url": f"https://github.com/{match.group(1)}/{match.group(2)}",
+        "folder": entry.get("folder"),
+        "replaced_by": entry.get("replaced_by"),
+        "withdrawn": entry["withdrawn"],
+    }
+    return {key: value for key, value in listing.items() if value is not None}
+
+
 def index_of(github, entries, before):
     """The new index. A package GitHub could not be asked about keeps what
     `before`, the last index by id, says of it."""
@@ -296,10 +312,22 @@ def index_of(github, entries, before):
             packages.append(listing_of(github, entry))
         except Invalid as why:
             problems.append(f"{entry['id']}: {why}")
-        except Unreachable as why:
-            problems.append(f"{entry['id']}: {why}")
+            if entry.get("withdrawn"):
+                packages.append(bare(entry))
+        except Exception as why:
+            # GitHub did not answer, or a package's files are odd in a way that
+            # is not checked for: one package must not stop the index.
+            problems.append(f"{entry['id']}: {why!r}")
             if entry["id"] in before:
-                packages.append(before[entry["id"]])
+                kept = dict(before[entry["id"]])
+                for key in ("replaced_by", "withdrawn"):
+                    # These are the list's to say, also while GitHub does not answer.
+                    kept.pop(key, None)
+                    if entry.get(key):
+                        kept[key] = entry[key]
+                packages.append(kept)
+            elif entry.get("withdrawn"):
+                packages.append(bare(entry))
     return {"packages": packages}, problems
 
 

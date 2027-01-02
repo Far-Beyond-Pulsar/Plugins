@@ -62,6 +62,19 @@ class IndexTest(unittest.TestCase):
         self.assertEqual(index_, {"packages": [{"id": "acme.rocks"}]})
         self.assertEqual(len(problems), 1)
 
+    def test_a_withdrawal_stays_listed_when_no_release_is_left(self):
+        entry = dict(ENTRY, withdrawn=["1.4.0", "1.3.0"])
+        found, problems = index.index_of(self.github(), [entry], {})
+        self.assertEqual(found["packages"][0]["withdrawn"], ["1.4.0", "1.3.0"])
+        self.assertEqual(len(problems), 1)
+
+    def test_odd_files_of_one_package_do_not_stop_the_index(self):
+        github = self.github()
+        github._files[("b", "rocks/code/Cargo.toml")] = b"package = 1"
+        found, problems = index.index_of(github, [ENTRY], {})
+        self.assertEqual(found, {"packages": []})
+        self.assertEqual(len(problems), 1)
+
     def test_a_person_writes_only_where_it_is(self):
         for data in [
             b'{"id": "a.b", "repo_url": "https://elsewhere.invalid/a/b"}',
